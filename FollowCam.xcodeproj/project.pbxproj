@@ -1,0 +1,584 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06A0602ED26ED4767E9C2AE6 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A75E59A440D5CB29408370 /* AppModel.swift */; };
+		0EF0717E7ADB493ED305AA5F /* BeatSyncPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDDCBDA78247E20CC77EA470 /* BeatSyncPanel.swift */; };
+		1B6EE5CF65897E97D1AF1CA7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E169282C6E55A5941ACD551A /* Assets.xcassets */; };
+		1E8FF92A4FC35746B7761939 /* MotionEnergy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AF81358D02D3D71B30F2CC5 /* MotionEnergy.swift */; };
+		2095177DA1B28B39DC6D2C7C /* FollowCamApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBDF7E1CD79FDA9C5ABE030D /* FollowCamApp.swift */; };
+		20C122D010F01AF62007D53C /* Smoothing.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFF5BA004CA69D36329AFE04 /* Smoothing.swift */; };
+		3068B1ADBA34C267A9745F90 /* SongPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49854E9651EE3499F1B33DFB /* SongPlayer.swift */; };
+		38959C49757F2D7BBEA56356 /* VisionTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2260CE04AB852C7E0092243 /* VisionTracker.swift */; };
+		3B4263B91C4FC981DCFD10D5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E8347DC3CFA8CA525BC8E9C2 /* PrivacyInfo.xcprivacy */; };
+		5F9C1D6C1634AAB8E6AC523D /* DebugOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C2F357B625E0BDAE5604681 /* DebugOverlayView.swift */; };
+		76429C2B2FB4FD8C57369CD3 /* PreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E4444A7BAA8C68ABAEF796B /* PreviewView.swift */; };
+		7DC488F407D3CC3F39A4BD24 /* RecordingWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CDE28198F3DD0A634746343 /* RecordingWriter.swift */; };
+		8A14F3E944C1B76B606C9068 /* Renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3030F93126BF355F0F77252 /* Renderer.swift */; };
+		8CBC288CC2EBF876F5EEE2FC /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39CACF02F57F27A15D8FD94D /* SettingsView.swift */; };
+		93E32BF4BA68682DC8001E52 /* MotionEnergyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 699C2ACB82CA951BF9A337E8 /* MotionEnergyTests.swift */; };
+		995007F139557DF565AD2196 /* BeatDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F783CD01930547D4A0BACB4F /* BeatDetectorTests.swift */; };
+		A0040A82A2085CB736729D6B /* CropSolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD75A2D83C9F2ACB5ABED4A /* CropSolver.swift */; };
+		C44873FB0682824EB0367BDF /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC89E734CA3B41F92BB4042E /* CameraController.swift */; };
+		C8772E97BE2AF0B85C004A79 /* CropSolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35007D59488DAF6E061343ED /* CropSolverTests.swift */; };
+		D5A9E88F2DB283AD24790B46 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C305B85AE75DE78A60E2A4F /* SettingsStore.swift */; };
+		DD125CA6AA564D07DAB53702 /* RecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 134B29C974BA7EAE6894832F /* RecordView.swift */; };
+		DFDA6B39C68FB28E376D854D /* FramePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ADC706679AD39CA1CA8B1EF /* FramePipeline.swift */; };
+		E078061740AA38F50E83DE9A /* BeatDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7AF813C1591D215869EF327 /* BeatDetector.swift */; };
+		FD6ACCD4233AE6087B3B8B7A /* ReplaySource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65B77AB1E3121D74B08AFE05 /* ReplaySource.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CF840B93B4B616640BA1C846 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 15A740EF5E1E367C8B73AE0E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A25D4D605BD4943B96C90C09;
+			remoteInfo = FollowCam;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0ADC706679AD39CA1CA8B1EF /* FramePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FramePipeline.swift; sourceTree = "<group>"; };
+		134B29C974BA7EAE6894832F /* RecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordView.swift; sourceTree = "<group>"; };
+		1D8CA07A19A2A49C4C6D605F /* FollowCamTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FollowCamTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1E4444A7BAA8C68ABAEF796B /* PreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewView.swift; sourceTree = "<group>"; };
+		2F8F4296AC1FDAD63887C6A1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		35007D59488DAF6E061343ED /* CropSolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropSolverTests.swift; sourceTree = "<group>"; };
+		39CACF02F57F27A15D8FD94D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		3C2F357B625E0BDAE5604681 /* DebugOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugOverlayView.swift; sourceTree = "<group>"; };
+		3FD75A2D83C9F2ACB5ABED4A /* CropSolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropSolver.swift; sourceTree = "<group>"; };
+		49854E9651EE3499F1B33DFB /* SongPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongPlayer.swift; sourceTree = "<group>"; };
+		4CDE28198F3DD0A634746343 /* RecordingWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingWriter.swift; sourceTree = "<group>"; };
+		65B77AB1E3121D74B08AFE05 /* ReplaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplaySource.swift; sourceTree = "<group>"; };
+		699C2ACB82CA951BF9A337E8 /* MotionEnergyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEnergyTests.swift; sourceTree = "<group>"; };
+		6C305B85AE75DE78A60E2A4F /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		8AF81358D02D3D71B30F2CC5 /* MotionEnergy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEnergy.swift; sourceTree = "<group>"; };
+		AFF5BA004CA69D36329AFE04 /* Smoothing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Smoothing.swift; sourceTree = "<group>"; };
+		B3030F93126BF355F0F77252 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
+		BDDCBDA78247E20CC77EA470 /* BeatSyncPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatSyncPanel.swift; sourceTree = "<group>"; };
+		C7AF813C1591D215869EF327 /* BeatDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatDetector.swift; sourceTree = "<group>"; };
+		D8A75E59A440D5CB29408370 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		E169282C6E55A5941ACD551A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E2260CE04AB852C7E0092243 /* VisionTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionTracker.swift; sourceTree = "<group>"; };
+		E8347DC3CFA8CA525BC8E9C2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EBDF7E1CD79FDA9C5ABE030D /* FollowCamApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowCamApp.swift; sourceTree = "<group>"; };
+		ED27DB56697DF2DCFAE1D0E2 /* FollowCam.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FollowCam.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F783CD01930547D4A0BACB4F /* BeatDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatDetectorTests.swift; sourceTree = "<group>"; };
+		FC89E734CA3B41F92BB4042E /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		10929FD3A39A2F5C963B8D4D /* Recording */ = {
+			isa = PBXGroup;
+			children = (
+				4CDE28198F3DD0A634746343 /* RecordingWriter.swift */,
+			);
+			path = Recording;
+			sourceTree = "<group>";
+		};
+		19B81F9408B71FCE2DE6DDB9 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				6C305B85AE75DE78A60E2A4F /* SettingsStore.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		472FB90AA50E3EB22D1AE930 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ED27DB56697DF2DCFAE1D0E2 /* FollowCam.app */,
+				1D8CA07A19A2A49C4C6D605F /* FollowCamTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		53316E9B7A9DB3179594C300 /* Render */ = {
+			isa = PBXGroup;
+			children = (
+				1E4444A7BAA8C68ABAEF796B /* PreviewView.swift */,
+				B3030F93126BF355F0F77252 /* Renderer.swift */,
+			);
+			path = Render;
+			sourceTree = "<group>";
+		};
+		65964FBA6B198D82B583E41A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				D8A75E59A440D5CB29408370 /* AppModel.swift */,
+				EBDF7E1CD79FDA9C5ABE030D /* FollowCamApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		7E152D88D3E0855152AAFB92 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				BDDCBDA78247E20CC77EA470 /* BeatSyncPanel.swift */,
+				3C2F357B625E0BDAE5604681 /* DebugOverlayView.swift */,
+				134B29C974BA7EAE6894832F /* RecordView.swift */,
+				39CACF02F57F27A15D8FD94D /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		88432694D94264D9D58167C6 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				49854E9651EE3499F1B33DFB /* SongPlayer.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		8927D14D1544389FF87A2219 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				FC89E734CA3B41F92BB4042E /* CameraController.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		9596D8D7ADE21585C30352FD /* FollowCamTests */ = {
+			isa = PBXGroup;
+			children = (
+				F783CD01930547D4A0BACB4F /* BeatDetectorTests.swift */,
+				35007D59488DAF6E061343ED /* CropSolverTests.swift */,
+				699C2ACB82CA951BF9A337E8 /* MotionEnergyTests.swift */,
+			);
+			path = FollowCamTests;
+			sourceTree = "<group>";
+		};
+		95CFE44B07D6F04347E0E13A /* Vision */ = {
+			isa = PBXGroup;
+			children = (
+				E2260CE04AB852C7E0092243 /* VisionTracker.swift */,
+			);
+			path = Vision;
+			sourceTree = "<group>";
+		};
+		AE31D85FA1D2CCA62B3F14ED /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				C7AF813C1591D215869EF327 /* BeatDetector.swift */,
+				3FD75A2D83C9F2ACB5ABED4A /* CropSolver.swift */,
+				8AF81358D02D3D71B30F2CC5 /* MotionEnergy.swift */,
+				AFF5BA004CA69D36329AFE04 /* Smoothing.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		AE4B30CAEA1431F0454F20F9 /* Pipeline */ = {
+			isa = PBXGroup;
+			children = (
+				0ADC706679AD39CA1CA8B1EF /* FramePipeline.swift */,
+				65B77AB1E3121D74B08AFE05 /* ReplaySource.swift */,
+			);
+			path = Pipeline;
+			sourceTree = "<group>";
+		};
+		E6A2068D5D37A2C057514F1A = {
+			isa = PBXGroup;
+			children = (
+				EEA30F7A54241DB264408419 /* FollowCam */,
+				9596D8D7ADE21585C30352FD /* FollowCamTests */,
+				472FB90AA50E3EB22D1AE930 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EEA30F7A54241DB264408419 /* FollowCam */ = {
+			isa = PBXGroup;
+			children = (
+				E169282C6E55A5941ACD551A /* Assets.xcassets */,
+				2F8F4296AC1FDAD63887C6A1 /* Info.plist */,
+				E8347DC3CFA8CA525BC8E9C2 /* PrivacyInfo.xcprivacy */,
+				65964FBA6B198D82B583E41A /* App */,
+				88432694D94264D9D58167C6 /* Audio */,
+				8927D14D1544389FF87A2219 /* Camera */,
+				AE31D85FA1D2CCA62B3F14ED /* Core */,
+				AE4B30CAEA1431F0454F20F9 /* Pipeline */,
+				10929FD3A39A2F5C963B8D4D /* Recording */,
+				53316E9B7A9DB3179594C300 /* Render */,
+				19B81F9408B71FCE2DE6DDB9 /* Settings */,
+				7E152D88D3E0855152AAFB92 /* Views */,
+				95CFE44B07D6F04347E0E13A /* Vision */,
+			);
+			path = FollowCam;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3CACA9EDDCC6FE3A5DA86E9C /* FollowCamTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 771AAE4DE2E5AC2D9C1C3D36 /* Build configuration list for PBXNativeTarget "FollowCamTests" */;
+			buildPhases = (
+				FB37FF975F92DA0A240F496E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5914D860F413FA93E65B67BF /* PBXTargetDependency */,
+			);
+			name = FollowCamTests;
+			packageProductDependencies = (
+			);
+			productName = FollowCamTests;
+			productReference = 1D8CA07A19A2A49C4C6D605F /* FollowCamTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A25D4D605BD4943B96C90C09 /* FollowCam */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A56AC09E36F42078403D4934 /* Build configuration list for PBXNativeTarget "FollowCam" */;
+			buildPhases = (
+				B5C33460D7AE52E502EC9271 /* Sources */,
+				5FA1AC8FCA1EF270C4765C06 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FollowCam;
+			packageProductDependencies = (
+			);
+			productName = FollowCam;
+			productReference = ED27DB56697DF2DCFAE1D0E2 /* FollowCam.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		15A740EF5E1E367C8B73AE0E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					3CACA9EDDCC6FE3A5DA86E9C = {
+						DevelopmentTeam = T7TGWR2XC4;
+						ProvisioningStyle = Automatic;
+					};
+					A25D4D605BD4943B96C90C09 = {
+						DevelopmentTeam = T7TGWR2XC4;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 207C0020481C9D6B01BE1001 /* Build configuration list for PBXProject "FollowCam" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E6A2068D5D37A2C057514F1A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 472FB90AA50E3EB22D1AE930 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A25D4D605BD4943B96C90C09 /* FollowCam */,
+				3CACA9EDDCC6FE3A5DA86E9C /* FollowCamTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5FA1AC8FCA1EF270C4765C06 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1B6EE5CF65897E97D1AF1CA7 /* Assets.xcassets in Resources */,
+				3B4263B91C4FC981DCFD10D5 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B5C33460D7AE52E502EC9271 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06A0602ED26ED4767E9C2AE6 /* AppModel.swift in Sources */,
+				E078061740AA38F50E83DE9A /* BeatDetector.swift in Sources */,
+				0EF0717E7ADB493ED305AA5F /* BeatSyncPanel.swift in Sources */,
+				C44873FB0682824EB0367BDF /* CameraController.swift in Sources */,
+				A0040A82A2085CB736729D6B /* CropSolver.swift in Sources */,
+				5F9C1D6C1634AAB8E6AC523D /* DebugOverlayView.swift in Sources */,
+				2095177DA1B28B39DC6D2C7C /* FollowCamApp.swift in Sources */,
+				DFDA6B39C68FB28E376D854D /* FramePipeline.swift in Sources */,
+				1E8FF92A4FC35746B7761939 /* MotionEnergy.swift in Sources */,
+				76429C2B2FB4FD8C57369CD3 /* PreviewView.swift in Sources */,
+				DD125CA6AA564D07DAB53702 /* RecordView.swift in Sources */,
+				7DC488F407D3CC3F39A4BD24 /* RecordingWriter.swift in Sources */,
+				8A14F3E944C1B76B606C9068 /* Renderer.swift in Sources */,
+				FD6ACCD4233AE6087B3B8B7A /* ReplaySource.swift in Sources */,
+				D5A9E88F2DB283AD24790B46 /* SettingsStore.swift in Sources */,
+				8CBC288CC2EBF876F5EEE2FC /* SettingsView.swift in Sources */,
+				20C122D010F01AF62007D53C /* Smoothing.swift in Sources */,
+				3068B1ADBA34C267A9745F90 /* SongPlayer.swift in Sources */,
+				38959C49757F2D7BBEA56356 /* VisionTracker.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FB37FF975F92DA0A240F496E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				995007F139557DF565AD2196 /* BeatDetectorTests.swift in Sources */,
+				C8772E97BE2AF0B85C004A79 /* CropSolverTests.swift in Sources */,
+				93E32BF4BA68682DC8001E52 /* MotionEnergyTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5914D860F413FA93E65B67BF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A25D4D605BD4943B96C90C09 /* FollowCam */;
+			targetProxy = CF840B93B4B616640BA1C846 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		23CC51B9D5420D6A07B625F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = T7TGWR2XC4;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		4F00C7D0FE46D4466E456F18 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = T7TGWR2XC4;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		74E4EA1FF71C551F8340A512 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = FollowCam/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rudransh.followcam;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		8E92CA69A91DB027C3A41E29 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = FollowCam/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rudransh.followcam;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AE132C35083362AC84DD2FB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rudransh.followcam.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FollowCam.app/FollowCam";
+			};
+			name = Debug;
+		};
+		B6EB3DAB1B575C7B1D26D622 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.rudransh.followcam.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FollowCam.app/FollowCam";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		207C0020481C9D6B01BE1001 /* Build configuration list for PBXProject "FollowCam" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				23CC51B9D5420D6A07B625F1 /* Debug */,
+				4F00C7D0FE46D4466E456F18 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		771AAE4DE2E5AC2D9C1C3D36 /* Build configuration list for PBXNativeTarget "FollowCamTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE132C35083362AC84DD2FB8 /* Debug */,
+				B6EB3DAB1B575C7B1D26D622 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A56AC09E36F42078403D4934 /* Build configuration list for PBXNativeTarget "FollowCam" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E92CA69A91DB027C3A41E29 /* Debug */,
+				74E4EA1FF71C551F8340A512 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 15A740EF5E1E367C8B73AE0E /* Project object */;
+}
