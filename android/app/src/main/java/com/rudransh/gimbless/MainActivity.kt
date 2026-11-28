@@ -36,6 +36,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         cameraGranted.value = hasCamera()
+        model.dumpAnalysis = intent.getBooleanExtra("dumpAnalysis", false)
+        model.camera.debugUseBack = intent.getBooleanExtra("backCamera", false)
         setContent {
             GimblessTheme {
                 val granted by cameraGranted

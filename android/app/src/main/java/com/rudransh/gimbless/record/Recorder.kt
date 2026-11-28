@@ -21,8 +21,9 @@ import java.io.File
 import kotlin.concurrent.thread
 
 /**
- * 1080x1920 video from a GL input surface (HEVC, H.264 fallback, ~20 Mbps at 30 fps) plus
- * optional mic AAC, muxed to MP4. Presentation times are camera timestamps (ns); everything is
+ * 1080x1920 video from a GL input surface plus optional mic AAC, muxed to MP4.
+ * SDR: HEVC (H.264 fallback), ~20 Mbps at 30 fps. HDR: HEVC Main10 tagged BT.2020 / HLG
+ * (+25% bitrate), from the 10-bit HLG surface the GL pipeline renders. Presentation times are camera timestamps (ns); everything is
  * rebased so the file starts at `startNs` (video frame 0 / song 0:00 in Beat Sync).
  */
 class Recorder(
@@ -30,6 +31,7 @@ class Recorder(
     fps: Int,
     private val withAudio: Boolean,
     private val cameraClockIsBoottime: Boolean,
+    val hdr: Boolean = false,
 ) {
     val width = 1080
     val height = 1920
@@ -52,17 +54,24 @@ class Recorder(
     private var audioThread: Thread? = null
 
     init {
-        mime = pickMime()
+        val hdrCodec = if (hdr) com.rudransh.gimbless.HdrSupport.encoder(width, height) else null
+        mime = if (hdrCodec != null) MediaFormat.MIMETYPE_VIDEO_HEVC else pickMime()
         val fmt = MediaFormat.createVideoFormat(mime, width, height).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-            setInteger(MediaFormat.KEY_BIT_RATE, 20_000_000 * maxOf(fps, 30) / 30)
+            setInteger(MediaFormat.KEY_BIT_RATE, 20_000_000 * maxOf(fps, 30) / 30 * (if (hdrCodec != null) 5 else 4) / 4)
             setInteger(MediaFormat.KEY_FRAME_RATE, fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
-            setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
-            setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
+            if (hdrCodec != null) {
+                setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10)
+                setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT2020)
+                setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_HLG)
+            } else {
+                setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
+                setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
+            }
             setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
         }
-        video = MediaCodec.createEncoderByType(mime)
+        video = if (hdrCodec != null) MediaCodec.createByCodecName(hdrCodec) else MediaCodec.createEncoderByType(mime)
         video.configure(fmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         inputSurface = video.createInputSurface()
     }

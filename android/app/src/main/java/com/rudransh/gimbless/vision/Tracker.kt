@@ -1,8 +1,6 @@
 package com.rudransh.gimbless.vision
 
-import android.media.ImageReader
-import android.os.Handler
-import android.os.HandlerThread
+import android.graphics.Bitmap
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
@@ -30,22 +28,17 @@ data class TrackingResult(
 )
 
 /**
- * ML Kit face + pose on the small YUV stream (Android's counterpart of the iOS Vision tracker).
- * Pose gives shoulders, elbows, wrists and hand points (thumb, index, pinky), which feed the same
- * energy model as iOS. Frames are dropped while busy; nothing queues up.
+ * ML Kit face + pose on a small upright copy of the frame that the GL pipeline reads back
+ * (Android's counterpart of the iOS Vision tracker). Pose gives shoulders, elbows, wrists and
+ * hand points (thumb, index, pinky), which feed the same energy model as iOS. One frame in
+ * flight at a time; frames are skipped while busy, nothing queues up.
  */
-class Tracker(
-    private val sourceWidth: Double,
-    private val sourceHeight: Double,
-    private val sensorOrientation: Int,
-) {
-    private val thread = HandlerThread("tracker").apply { start() }
-    val handler = Handler(thread.looper)
+class Tracker(private val sourceWidth: Double, private val sourceHeight: Double) {
     private val executor = Executors.newSingleThreadExecutor()
     private val busy = AtomicBoolean(false)
-    private var lastSubmitNs = 0L
     @Volatile var maxRateHz = 30.0
     val latest = AtomicReference<TrackingResult?>(null)
+    val isBusy get() = busy.get()
 
     private val faces = FaceDetection.getClient(
         FaceDetectorOptions.Builder()
@@ -57,33 +50,26 @@ class Tracker(
         PoseDetectorOptions.Builder().setDetectorMode(PoseDetectorOptions.STREAM_MODE).build()
     )
 
-    val listener = ImageReader.OnImageAvailableListener { reader ->
-        val image = reader.acquireLatestImage() ?: return@OnImageAvailableListener
-        val ts = image.timestamp
-        if (busy.get() || ts - lastSubmitNs < (1e9 / maxRateHz).toLong() - 2_000_000) {
-            image.close()
-            return@OnImageAvailableListener
-        }
-        busy.set(true)
-        lastSubmitNs = ts
+    /** Upright, unmirrored frame. Returns false (and does nothing) while a frame is in flight. */
+    fun submit(bitmap: Bitmap, timeSec: Double, onDone: () -> Unit = {}): Boolean {
+        if (!busy.compareAndSet(false, true)) return false
         val start = System.nanoTime()
-        // ML Kit returns coordinates in the rotated (upright) analysis image.
-        val turned = sensorOrientation % 180 != 0
-        val upW = (if (turned) image.height else image.width).toDouble()
-        val upH = (if (turned) image.width else image.height).toDouble()
-        val input = InputImage.fromMediaImage(image, sensorOrientation)
+        val input = InputImage.fromBitmap(bitmap, 0)
+        val sx = sourceWidth / bitmap.width
+        val sy = sourceHeight / bitmap.height
         val faceTask = faces.process(input)
         val poseTask = poses.process(input)
         Tasks.whenAllComplete(faceTask, poseTask).addOnCompleteListener(executor) {
             try {
                 val f = if (faceTask.isSuccessful) faceTask.result else emptyList()
                 val p = if (poseTask.isSuccessful) poseTask.result else null
-                latest.set(build(ts / 1e9, f, p, sourceWidth / upW, sourceHeight / upH, (System.nanoTime() - start) / 1e6))
+                latest.set(build(timeSec, f, p, sx, sy, (System.nanoTime() - start) / 1e6))
             } finally {
-                image.close()
                 busy.set(false)
+                onDone()
             }
         }
+        return true
     }
 
     private fun build(time: Double, faces: List<Face>, pose: Pose?, sx: Double, sy: Double, ms: Double): TrackingResult {
@@ -122,7 +108,6 @@ class Tracker(
     fun close() {
         faces.close()
         poses.close()
-        thread.quitSafely()
         executor.shutdown()
     }
 }

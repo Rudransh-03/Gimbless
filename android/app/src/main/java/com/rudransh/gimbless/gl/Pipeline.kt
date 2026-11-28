@@ -1,5 +1,6 @@
 package com.rudransh.gimbless.gl
 
+import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.opengl.EGLSurface
 import android.opengl.GLES20
@@ -36,8 +37,9 @@ data class DebugInfo(
 
 /**
  * Per-frame work on a dedicated GL thread (Android counterpart of the iOS FramePipeline):
- * camera frame -> tracker result -> energy -> CropSolver -> draw the crop to the preview
- * (selfie-mirrored) and, while recording, to the encoder surface.
+ * camera frame -> small upright copy for the tracker -> energy -> CropSolver -> draw the crop to
+ * the preview (selfie-mirrored) and, while recording, to the encoder surface.
+ * `wantHdr`: 10-bit HLG end to end when the GPU supports it (see `hdr`).
  */
 class Pipeline(
     private val sourceW: Double,
@@ -47,6 +49,7 @@ class Pipeline(
     bufferH: Int,
     private val tracker: Tracker,
     @Volatile var settings: AppSettings,
+    wantHdr: Boolean,
 ) {
     private val thread = HandlerThread("gl").apply { start() }
     private val handler = Handler(thread.looper)
@@ -54,6 +57,14 @@ class Pipeline(
     private lateinit var program: CropProgram
     lateinit var surfaceTexture: SurfaceTexture; private set
     private val stMatrix = FloatArray(16)
+    /** True when the GL side runs 10-bit HLG (camera and encoder must then be HLG too). */
+    var hdr = false; private set
+    private lateinit var analysis: AnalysisTarget
+    private lateinit var analysisBitmaps: Array<Bitmap>
+    private var nextBitmap = 0
+    private var lastSubmit = -1.0
+    /** Debug: write the next tracker frame to this file (set via the launch extra "dumpAnalysis"). */
+    @Volatile var dumpAnalysisTo: java.io.File? = null
 
     private var previewSurface: EGLSurface? = null
     private var previewW = 0
@@ -83,8 +94,13 @@ class Pipeline(
         val ready = Object()
         var done = false
         handler.post {
-            egl = EglCore()
-            program = CropProgram()
+            egl = EglCore.create(wantHdr)
+            hdr = egl.hdr
+            program = CropProgram(hdr)
+            val aw = 360
+            val ah = Math.round(aw * sourceH / sourceW).toInt()
+            analysis = AnalysisTarget(aw, ah)
+            analysisBitmaps = Array(2) { Bitmap.createBitmap(aw, ah, Bitmap.Config.ARGB_8888) }
             surfaceTexture = SurfaceTexture(program.texture).apply {
                 setDefaultBufferSize(bufferW, bufferH)
                 setOnFrameAvailableListener({ onFrame() }, handler)
@@ -139,6 +155,22 @@ class Pipeline(
             solver.beats = beats
             energy.sensitivity = s.energySensitivity
 
+            // Tracker input: a small upright, unmirrored copy read back from the GPU.
+            if (!tracker.isBusy && time - lastSubmit >= 1 / tracker.maxRateHz - 0.002) {
+                lastSubmit = time
+                val full = CropWindow(Vec2(sourceW / 2, sourceH / 2), sourceW, sourceH, 0.0, 1.0)
+                val map = TextureMap.rowMajor(full, sourceW, sourceH, sensorOrientation, stMatrix, mirror = false, flipY = true)
+                val pixels = analysis.capture { program.draw(map, 0, 0, analysis.width, analysis.height) }
+                val bmp = analysisBitmaps[nextBitmap]
+                nextBitmap = 1 - nextBitmap
+                bmp.copyPixelsFromBuffer(pixels)
+                dumpAnalysisTo?.let { f ->
+                    dumpAnalysisTo = null
+                    f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                }
+                tracker.submit(bmp, time)
+            }
+
             val r = tracker.latest.get()
             if (r != null && r.snapshot.time != lastTrackingTime) {
                 lastTrackingTime = r.snapshot.time
@@ -167,7 +199,7 @@ class Pipeline(
             if (drawEncoder) {
                 encoderSurface?.let { surf ->
                     egl.makeCurrent(surf)
-                    val map = TextureMap.columnMajor(TextureMap.rowMajor(window, sourceW, sourceH, sensorOrientation, stMatrix, s.mirrorSaved))
+                    val map = TextureMap.rowMajor(window, sourceW, sourceH, sensorOrientation, stMatrix, s.mirrorSaved)
                     program.draw(map, 0, 0, rec!!.width, rec.height)
                     egl.setPresentationTime(surf, ns)
                     egl.swap(surf)
@@ -181,7 +213,7 @@ class Pipeline(
                 // Aspect-fit 9:16, always mirrored like a selfie.
                 var vw = previewW; var vh = (previewW * 16) / 9
                 if (vh > previewH) { vh = previewH; vw = (previewH * 9) / 16 }
-                val map = TextureMap.columnMajor(TextureMap.rowMajor(window, sourceW, sourceH, sensorOrientation, stMatrix, true))
+                val map = TextureMap.rowMajor(window, sourceW, sourceH, sensorOrientation, stMatrix, true)
                 program.draw(map, (previewW - vw) / 2, (previewH - vh) / 2, vw, vh)
                 egl.swap(surf)
             }

@@ -9,9 +9,31 @@ as a 1080x1920 video, in Photos on iPhone and the gallery on Android.
 | Folder | What |
 |---|---|
 | `FollowCam/`, `FollowCam.xcodeproj` | iPhone app: Swift/SwiftUI, AVFoundation, Vision, Core Image. Records 10-bit HDR, like the Camera app. |
-| `android/` | Android app: Kotlin/Compose, Camera2, ML Kit, OpenGL ES, MediaCodec. |
+| `android/` | Android app: Kotlin/Compose, Camera2, ML Kit, OpenGL ES, MediaCodec. Records 10-bit HLG HDR on phones that support it. |
 | `shared/` | The cross-platform contract: golden test data plus its generator. |
 | `scripts/` | `release.sh` (iOS upload), `android-release.sh` (Play bundle). |
+| `store/` | Play Store icon (512) and feature graphic (1024×500). |
+
+## What's left for you
+
+1. **Android phone test:**
+   - Plug the phone in with USB debugging on, then run `cd android && ./gradlew :app:installDebug`.
+   - Record one take and check the picture is upright and the frame follows you.
+   - If the HDR video colours look wrong, turn off Settings → "HDR video" and tell me.
+2. **App Store** ($99/yr):
+   - Enroll and wait for approval.
+   - Create the app in App Store Connect.
+   - Run `./scripts/release.sh <TEAM_ID>`.
+   - Paste `APPSTORE.md` and add screenshots.
+   - Submit.
+3. **Google Play** ($25 once):
+   - Create the account.
+   - Run `./scripts/android-release.sh`.
+   - Upload the .aab to closed testing (12 testers × 14 days).
+   - Paste `PLAYSTORE.md`. The icon and feature graphic are in `store/`.
+   - Apply for production.
+
+**Privacy policy URL** (both stores): https://github.com/Rudransh-03/Gimbless/blob/main/PRIVACY.md
 
 **One tracking engine, two platforms.** The follow / bounce / beat / smoothing core is written
 once per platform: `FollowCam/Core/*.swift` and `android/app/src/main/java/com/rudransh/gimbless/core/*.kt`.
@@ -171,12 +193,14 @@ See `DECISIONS.md` for every design choice and the numbers behind it.
 
 ## Known limitations
 
-**Android** (built and tested on the emulator; no physical Android phone was available):
-- 8-bit SDR (HEVC, H.264 fallback); no 10-bit HDR yet.
+**Android** (tested on the emulator with the Mac webcam as the front camera; not yet on a real Android phone):
+- HDR (10-bit HLG, HEVC Main10) needs Android 13+, a front camera with HLG10, an encoder with HDR
+  editing support, and the right GPU extensions. Other phones record 8-bit HEVC/H.264 automatically.
+  The emulator can't do HDR, so the HDR path is untested.
 - Hand energy uses ML Kit pose points (wrist, thumb, index, pinky) instead of full hand landmarks.
 - No Replay (debug) mode. The debug overlay shows a schematic instead of a camera thumbnail.
-- Front-camera orientation follows Camera2's documented convention and is unit-tested, but it hasn't
-  been checked on a real Android phone. Do one test recording first.
+- Orientation and face tracking were verified on the emulator (webcam front camera, upright, face
+  tracked at 30 Hz).
 
 **iPhone**:
 

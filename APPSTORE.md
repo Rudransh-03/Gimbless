@@ -35,9 +35,8 @@ All tracking runs on your iPhone. No accounts, no ads, no tracking, nothing uplo
 **Keywords** (100 max)
 reels,rap,lip sync,gimbal,selfie,tracking,auto zoom,tiktok,shorts,beat,music video,vlog,hdr
 
-**Support URL**: any page you control (e.g. the same page as the privacy policy)
-**Privacy Policy URL**: publish `PRIVACY.md` publicly (GitHub Gist, Notion public page or Google
-Sites) and paste the link.
+**Support URL**: https://github.com/Rudransh-03/Gimbless
+**Privacy Policy URL**: https://github.com/Rudransh-03/Gimbless/blob/main/PRIVACY.md
 
 **App Privacy** (questionnaire): "Data Not Collected".
 

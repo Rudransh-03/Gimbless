@@ -6,17 +6,15 @@
 
 **Full description**: reuse the Description from `APPSTORE.md`, with one change in PRO QUALITY:
 - iPhone: "4K sensor, 10-bit HDR video like the Camera app".
-- Android: replace it with "Highest-resolution front camera stream, HEVC video, 30 or 60 fps".
+- Android: replace it with "Highest-resolution front camera stream, 10-bit HDR on supported phones, 30 or 60 fps".
 
-**App icon**: 512×512 PNG. Use `FollowCam/Assets.xcassets/AppIcon.appiconset/icon-1024.png` resized:
-`sips -Z 512 FollowCam/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out play-icon-512.png`
-
-**Feature graphic**: 1024×500 PNG. The icon centred on a dark purple background works.
+**App icon**: `store/play-icon-512.png`
+**Feature graphic**: `store/feature-graphic-1024x500.png`
 
 **Screenshots**: phone, at least 2 (1080×1920 or similar). Take them on an Android phone, or use
 iPhone screenshots of the same screens.
 
-**Privacy policy URL**: the same public `PRIVACY.md` page as the App Store.
+**Privacy policy URL**: https://github.com/Rudransh-03/Gimbless/blob/main/PRIVACY.md
 
 **Data safety** form:
 - Does your app collect or share any of the required user data types? **No.**

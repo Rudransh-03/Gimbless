@@ -266,3 +266,35 @@ Choices made while building FollowCam, and why.
   - record → MP4 → gallery works in debug and in minified release.
   - The emulator's software H.264 encoder drops frames when writing (~10 fps in the file); real
     phones use hardware encoders.
+
+## Android HDR, tracking input and orientation (second pass)
+- **10-bit HLG HDR**, built the way CameraX / Media3 handle HDR. It is used only when every link is
+  available, otherwise the app falls back to 8-bit:
+  - camera `DYNAMIC_RANGE_TEN_BIT` + `HLG10` (Android 13+), via `OutputConfiguration.dynamicRangeProfile`;
+  - an HEVC encoder with `FEATURE_HdrEditing` and Main10;
+  - EGL `EGL_EXT_gl_colorspace_bt2020_hlg` plus GL `GL_EXT_YUV_target`.
+- **HDR rendering**:
+  - The shader samples raw 10-bit YUV (`__samplerExternal2DY2YEXT`) and converts it with the
+    BT.2020 limited-range matrix, leaving HLG-encoded values HLG-encoded.
+  - It renders into an RGBA1010102 EGL surface tagged BT.2020 HLG, for both preview and encoder.
+  - The encoder writes HEVC Main10 (BT.2020/HLG, +25% bitrate).
+  - The setting "HDR video" defaults on.
+- **Sharper scaling**: four sub-pixel taps per output pixel (a box filter) instead of one bilinear
+  sample, in both SDR and HDR.
+- **Tracking input**: there is no second camera stream any more. Every tracker frame, the GL thread
+  renders a 360×640 upright, unmirrored copy into an 8-bit FBO, reads it back, and passes it to
+  ML Kit as a bitmap (two alternating bitmaps, one in flight).
+  - One stream works on more devices and avoids HDR/YUV stream-combination limits.
+  - Tracker images are always the same upright frame the solver works in.
+- **Orientation**:
+  - For SurfaceTexture outputs, Android's camera framework already rotates the buffer by
+    SENSOR_ORIENTATION and mirrors the front camera, through the texture transform matrix.
+  - Applying the rotation again turned the picture 90°. This was caught on the emulator's back
+    camera, where the stock Camera app showed it upright and ours didn't.
+  - `TextureMap` now reads the matrix: rotation present means use it and only undo the mirror
+    (det > 0 means mirrored, since the matrix carries a V flip). No rotation means rotate manually.
+  - Unit-tested for framework-rotated, framework-rotated+mirrored and raw buffers.
+  - Verified on the emulator: back camera upright, front webcam upright with the face tracked at 30 Hz.
+- **Debug launch extras** (not reachable from the UI):
+  - `--ez dumpAnalysis true` saves one tracker frame to `files/analysis.png`;
+  - `--ez backCamera true` uses the back camera.

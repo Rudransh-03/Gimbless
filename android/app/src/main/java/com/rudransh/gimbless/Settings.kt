@@ -20,6 +20,7 @@ data class AppSettings(
     val beatPunch: Double = 0.6,
     val pushInSeconds: Double = 15.0,
     val use60fps: Boolean = false,
+    val hdrVideo: Boolean = true,
     val autoLowLightFps: Boolean = true,
     val mirrorSaved: Boolean = false,
     val lockExposure: Boolean = true,
@@ -67,6 +68,7 @@ class SettingsStore(context: Context) {
             beatPunch = dbl("beatPunch", d.beatPunch),
             pushInSeconds = dbl("pushInSeconds", d.pushInSeconds),
             use60fps = bool("use60fps", d.use60fps),
+            hdrVideo = bool("hdrVideo", d.hdrVideo),
             autoLowLightFps = bool("autoLowLightFps", d.autoLowLightFps),
             mirrorSaved = bool("mirrorSaved", d.mirrorSaved),
             lockExposure = bool("lockExposure", d.lockExposure),
@@ -90,6 +92,7 @@ class SettingsStore(context: Context) {
             .putFloat("beatPunch", s.beatPunch.toFloat())
             .putFloat("pushInSeconds", s.pushInSeconds.toFloat())
             .putBoolean("use60fps", s.use60fps)
+            .putBoolean("hdrVideo", s.hdrVideo)
             .putBoolean("autoLowLightFps", s.autoLowLightFps)
             .putBoolean("mirrorSaved", s.mirrorSaved)
             .putBoolean("lockExposure", s.lockExposure)

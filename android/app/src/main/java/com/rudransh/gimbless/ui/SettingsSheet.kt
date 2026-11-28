@@ -47,6 +47,7 @@ fun SettingsSheet(store: SettingsStore, onDismiss: () -> Unit) {
             SliderRow("Push-in length", s.pushInSeconds, 5f..60f, "%.0f s") { v -> set { it.copy(pushInSeconds = v) } }
             Section("Capture")
             ToggleRow("60 fps (if supported)", s.use60fps) { v -> set { it.copy(use60fps = v) } }
+            ToggleRow("HDR video (10-bit, if supported)", s.hdrVideo) { v -> set { it.copy(hdrVideo = v) } }
             ToggleRow("Auto low-light FPS", s.autoLowLightFps) { v -> set { it.copy(autoLowLightFps = v) } }
             ToggleRow("Mirror saved video", s.mirrorSaved) { v -> set { it.copy(mirrorSaved = v) } }
             ToggleRow("Lock exposure while recording", s.lockExposure) { v -> set { it.copy(lockExposure = v) } }

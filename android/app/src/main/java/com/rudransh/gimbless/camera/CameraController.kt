@@ -2,7 +2,6 @@ package com.rudransh.gimbless.camera
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.ImageFormat
 import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
@@ -10,19 +9,23 @@ import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
+import android.hardware.camera2.params.DynamicRangeProfiles
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
+import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import android.util.Range
 import android.util.Size
 import android.view.Surface
+import com.rudransh.gimbless.HdrSupport
 import java.util.concurrent.Executor
 
 /**
- * Front camera via Camera2: the largest 16:9 stream (4K when the phone offers it at the chosen
- * frame rate) into a SurfaceTexture for the GL crop, plus a small YUV stream for ML Kit.
+ * Front camera via Camera2: one stream, the largest 16:9 size (4K when the phone offers it at the
+ * chosen frame rate), into a SurfaceTexture for the GL pipeline. 10-bit HLG when the camera
+ * supports it and HDR is on. The tracker reads a small copy back from GL, so no second stream.
  */
 class CameraController(context: Context) {
     data class Config(
@@ -31,9 +34,9 @@ class CameraController(context: Context) {
         val fps: Int,
         val fpsRange: Range<Int>,
         val sensorOrientation: Int,
-        val analysisSize: Size,
         val timestampRealtime: Boolean, // timestamps use elapsedRealtimeNanos (BOOTTIME)
         val supports60: Boolean,
+        val hlgCapable: Boolean,
     ) {
         private val swap = sensorOrientation % 180 != 0
         val uprightWidth get() = if (swap) size.height else size.width
@@ -49,8 +52,12 @@ class CameraController(context: Context) {
     private var request: CaptureRequest.Builder? = null
     var onError: ((String) -> Unit)? = null
 
+    /** Debug only (launch extra "backCamera"): use the back camera to check orientation. */
+    var debugUseBack = false
+
     fun frontCameraId(): String? = manager.cameraIdList.firstOrNull {
-        manager.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraMetadata.LENS_FACING_FRONT
+        manager.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) ==
+            (if (debugUseBack) CameraMetadata.LENS_FACING_BACK else CameraMetadata.LENS_FACING_FRONT)
     }
 
     /** Best stream for the requested fps; falls back to 30 fps if needed. */
@@ -83,27 +90,23 @@ class CameraController(context: Context) {
             ranges.firstOrNull { it.lower == fps && it.upper == fps } ?: ranges.filter { it.upper == fps }.maxByOrNull { it.lower }
         } ?: Range(fps, fps)
 
-        // Small analysis stream with the same aspect ratio, ~640 px wide.
-        val yuv = map.getOutputSizes(ImageFormat.YUV_420_888)?.toList().orEmpty()
-        val analysis = yuv.filter { it.width * 9 == it.height * 16 && it.width >= 480 }.minByOrNull { kotlin.math.abs(it.width - 640) }
-            ?: yuv.filter { it.width >= 480 }.minByOrNull { kotlin.math.abs(it.width - 640) } ?: Size(640, 480)
-
-        return Config(id, size, fps, range, orientation, analysis, realtime, supports60)
+        return Config(id, size, fps, range, orientation, realtime, supports60, HdrSupport.camera(ch))
     }
 
     @SuppressLint("MissingPermission")
-    fun start(config: Config, preview: Surface, analysis: Surface) {
+    fun start(config: Config, preview: Surface, hlg: Boolean) {
         manager.openCamera(config.cameraId, executor, object : CameraDevice.StateCallback() {
             override fun onOpened(d: CameraDevice) {
                 device = d
-                val outputs = listOf(OutputConfiguration(preview), OutputConfiguration(analysis))
+                val out = OutputConfiguration(preview)
+                if (hlg && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) out.dynamicRangeProfile = DynamicRangeProfiles.HLG10
+                val outputs = listOf(out)
                 val sc = SessionConfiguration(SessionConfiguration.SESSION_REGULAR, outputs, executor,
                     object : CameraCaptureSession.StateCallback() {
                         override fun onConfigured(s: CameraCaptureSession) {
                             session = s
                             val b = d.createCaptureRequest(CameraDevice.TEMPLATE_RECORD)
                             b.addTarget(preview)
-                            b.addTarget(analysis)
                             b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, config.fpsRange)
                             b.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
                             b.set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF)

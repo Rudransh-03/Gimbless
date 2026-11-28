@@ -5,36 +5,74 @@ import com.rudransh.gimbless.core.Vec2
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * Checks that output UV maps to the right place in the camera buffer. Buffer positions are given
+ * as (bx, by) with by = 0 at the buffer's top row, which is what a SurfaceTexture sampler reads at
+ * texture t = by.
+ */
 class TextureMapTest {
-    private val identity = FloatArray(16).also { it[0] = 1f; it[5] = 1f; it[10] = 1f; it[15] = 1f }
     private val full = CropWindow(Vec2(540.0, 960.0), 1080.0, 1920.0, 0.0, 1.0)
 
-    private fun check(orientation: Int, mirror: Boolean, u: Double, v: Double, s: Double, t: Double) {
-        val m = TextureMap.rowMajor(full, 1080.0, 1920.0, orientation, identity, mirror)
-        val (x, y) = TextureMap.apply(m, u, v)
-        assertEquals("s for $orientation°/$mirror at ($u,$v)", s, x, 1e-9)
-        assertEquals("t for $orientation°/$mirror at ($u,$v)", t, y, 1e-9)
+    /** Column-major 4x4 from a 2D affine s' = a*s + b*t + c, t' = d*s + e*t + f. */
+    private fun st(a: Float, b: Float, c: Float, d: Float, e: Float, f: Float) =
+        FloatArray(16).also { it[0] = a; it[4] = b; it[12] = c; it[1] = d; it[5] = e; it[13] = f; it[10] = 1f; it[15] = 1f }
+
+    // Typical matrices. Standard texture coords (s, t) have origin bottom-left of the displayed image.
+    private val vflip = st(1f, 0f, 0f, 0f, -1f, 1f)                  // no rotation (sensor already upright)
+    private val rot90 = st(0f, -1f, 1f, -1f, 0f, 1f)                 // framework turned a 90° sensor upright
+    private val rot90Mirror = st(0f, -1f, 1f, 1f, 0f, 0f)            // ...and mirrored it (front camera)
+
+    private fun at(map: DoubleArray, u: Double, v: Double) = TextureMap.apply(map, u, v)
+
+    private fun assertBuffer(label: String, got: Pair<Double, Double>, bx: Double, by: Double) {
+        assertEquals("$label bx", bx, got.first, 1e-9)
+        assertEquals("$label by", by, got.second, 1e-9)
     }
 
     @Test
-    fun uprightTopLeftMapsToTheRightBufferCorner() {
-        // 0°: output top-left is the buffer's top-left = GL tex (0, 1).
-        check(0, false, 0.0, 0.0, 0.0, 1.0)
-        check(0, false, 1.0, 1.0, 1.0, 0.0)
-        // 270° (typical front camera): upright top-left comes from the buffer's top-right.
-        check(270, false, 0.0, 0.0, 1.0, 1.0)
-        // 90°: upright top-left comes from the buffer's bottom-left.
-        check(90, false, 0.0, 0.0, 0.0, 0.0)
-        // Mirror swaps left and right of the output.
-        check(0, true, 0.0, 0.0, 1.0, 1.0)
+    fun frameworkRotatedBackCamera() {
+        // Upright = buffer turned 90° clockwise, so upright top-left is the buffer's bottom-left.
+        val m = TextureMap.rowMajor(full, 1080.0, 1920.0, 90, rot90, mirror = false)
+        assertBuffer("top-left", at(m, 0.0, 0.0), 0.0, 1.0)
+        assertBuffer("top-right", at(m, 1.0, 0.0), 0.0, 0.0)
+        assertBuffer("bottom-left", at(m, 0.0, 1.0), 1.0, 1.0)
+    }
+
+    @Test
+    fun frameworkRotatedAndMirroredFrontCameraIsUnmirrored() {
+        // The framework's mirror is undone: we still land on the unmirrored (true) image.
+        val m = TextureMap.rowMajor(full, 1080.0, 1920.0, 90, rot90Mirror, mirror = false)
+        val plain = TextureMap.rowMajor(full, 1080.0, 1920.0, 90, rot90, mirror = false)
+        // Undoing the framework mirror must land on exactly the same buffer pixels as a camera
+        // whose framework output was never mirrored.
+        for ((u, v) in listOf(0.0 to 0.0, 1.0 to 0.0, 0.3 to 0.7)) {
+            val a = at(m, u, v)
+            val b = at(plain, u, v)
+            assertEquals(b.first, a.first, 1e-9)
+            assertEquals(b.second, a.second, 1e-9)
+        }
+    }
+
+    @Test
+    fun noFrameworkRotationFallsBackToManualRotation() {
+        // Same answer as the framework path: upright top-left is the buffer's bottom-left (90°).
+        val m = TextureMap.rowMajor(full, 1080.0, 1920.0, 90, vflip, mirror = false)
+        assertBuffer("top-left", at(m, 0.0, 0.0), 0.0, 1.0)
+        assertBuffer("top-right", at(m, 1.0, 0.0), 0.0, 0.0)
+    }
+
+    @Test
+    fun mirrorAndFlipY() {
+        val m = TextureMap.rowMajor(full, 1080.0, 1920.0, 0, vflip, mirror = true)
+        assertBuffer("mirrored top-left", at(m, 0.0, 0.0), 1.0, 0.0)
+        val f = TextureMap.rowMajor(full, 1080.0, 1920.0, 0, vflip, mirror = false, flipY = true)
+        assertBuffer("flipY top-left", at(f, 0.0, 0.0), 0.0, 1.0)
     }
 
     @Test
     fun cropCentreLandsOnTheWindowCentre() {
         val w = CropWindow(Vec2(300.0, 500.0), 540.0, 960.0, 0.3, 2.0)
-        val m = TextureMap.rowMajor(w, 1080.0, 1920.0, 0, identity, false)
-        val (s, t) = TextureMap.apply(m, 0.5, 0.5)
-        assertEquals(300.0 / 1080, s, 1e-9)
-        assertEquals(1 - 500.0 / 1920, t, 1e-9)
+        val m = TextureMap.rowMajor(w, 1080.0, 1920.0, 0, vflip, mirror = false)
+        assertBuffer("centre", at(m, 0.5, 0.5), 300.0 / 1080, 500.0 / 1920)
     }
 }

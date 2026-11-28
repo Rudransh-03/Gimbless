@@ -1,8 +1,6 @@
 package com.rudransh.gimbless
 
 import android.app.Application
-import android.graphics.ImageFormat
-import android.media.ImageReader
 import android.net.Uri
 import android.os.PowerManager
 import android.os.SystemClock
@@ -50,11 +48,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val analysis = MutableStateFlow<BeatAnalysis?>(null)
     val analyzing = MutableStateFlow(false)
 
-    private val camera = CameraController(app)
+    val camera = CameraController(app)
     private var config: CameraController.Config? = null
     private var tracker: Tracker? = null
     private var pipeline: Pipeline? = null
-    private var reader: ImageReader? = null
+    private var hdrActive = false
+    /** Debug launch extra: save one tracker frame (checks orientation on a new device). */
+    var dumpAnalysis = false
     private var previewSurface: Surface? = null
     private var previewSize = Pair(0, 0)
     private val songPlayer = SongPlayer()
@@ -74,7 +74,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             var last = settings.value
             settings.state.collect { s ->
                 pipeline?.settings = s
-                val needRestart = s.use60fps != last.use60fps || s.autoLowLightFps != last.autoLowLightFps
+                val needRestart = s.use60fps != last.use60fps || s.autoLowLightFps != last.autoLowLightFps ||
+                    s.hdrVideo != last.hdrVideo
                 last = s
                 if (needRestart && running && !isRecording.value) { stopCamera(); startCamera() }
             }
@@ -91,20 +92,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (cfg == null) { cameraError.value = "No front camera found"; return }
         config = cfg
         supports60.value = cfg.supports60
-        formatLabel.value = "${maxOf(cfg.size.width, cfg.size.height)}p·${cfg.fps}"
 
-        val t = Tracker(cfg.uprightWidth.toDouble(), cfg.uprightHeight.toDouble(), cfg.sensorOrientation)
+        // HDR only when every link supports it: camera HLG10, 10-bit HEVC encoder, GPU (checked by Pipeline).
+        val wantHdr = s.hdrVideo && cfg.hlgCapable && HdrSupport.encoder(1080, 1920) != null
+        val t = Tracker(cfg.uprightWidth.toDouble(), cfg.uprightHeight.toDouble())
         applyThermal(power.currentThermalStatus, t)
-        val r = ImageReader.newInstance(cfg.analysisSize.width, cfg.analysisSize.height, ImageFormat.YUV_420_888, 3)
-        r.setOnImageAvailableListener(t.listener, t.handler)
         val p = Pipeline(cfg.uprightWidth.toDouble(), cfg.uprightHeight.toDouble(), cfg.sensorOrientation,
-            cfg.size.width, cfg.size.height, t, s)
+            cfg.size.width, cfg.size.height, t, s, wantHdr)
+        hdrActive = wantHdr && p.hdr
+        formatLabel.value = "${maxOf(cfg.size.width, cfg.size.height)}p·${cfg.fps}" + if (hdrActive) " HDR" else ""
         p.beats = analysis.value?.beats.orEmpty()
         p.onDebug = { debug.value = it }
+        if (dumpAnalysis) p.dumpAnalysisTo = File(getApplication<Application>().filesDir, "analysis.png")
         p.onTakeStarted = { takeStartedAt = SystemClock.elapsedRealtime() }
         previewSurface?.let { p.setPreviewSurface(it, previewSize.first, previewSize.second) }
-        tracker = t; reader = r; pipeline = p
-        camera.start(cfg, Surface(p.surfaceTexture), r.surface)
+        tracker = t; pipeline = p
+        camera.start(cfg, Surface(p.surfaceTexture), hdrActive)
         running = true
     }
 
@@ -114,7 +117,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         countdownJob?.cancel(); countdown.value = null
         camera.stop()
         pipeline?.release(); pipeline = null
-        reader?.close(); reader = null
         tracker?.close(); tracker = null
         songPlayer.stopPlayback()
         running = false
@@ -174,7 +176,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
         val file = File(getApplication<Application>().cacheDir, "$name.mp4")
         val rec = try {
-            Recorder(file, cfg.fps, s.keepMicAudio && hasMicPermission(), cfg.timestampRealtime).also { it.start() }
+            Recorder(file, cfg.fps, s.keepMicAudio && hasMicPermission(), cfg.timestampRealtime, hdrActive).also { it.start() }
         } catch (e: Exception) {
             showToast("Could not start recording: ${e.message}"); return
         }
@@ -221,7 +223,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             when {
                 ok == null -> showToast("Nothing was recorded")
                 ok < 0 -> showToast("Could not save to gallery")
-                else -> showToast("Saved to gallery (${if (rec.mime.contains("hevc")) "HEVC" else "H.264"}, $ok frames)")
+                else -> showToast("Saved to gallery (${if (rec.hdr) "HDR " else ""}${if (rec.mime.contains("hevc")) "HEVC" else "H.264"}, $ok frames)")
             }
         }
     }
