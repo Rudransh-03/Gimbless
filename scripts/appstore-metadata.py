@@ -6,6 +6,7 @@ App Store Connect setup for Gimbless via the official API (stdlib only).
   python3 scripts/appstore-metadata.py setup          # listing text, categories, age rating, price, review info, screenshots
   python3 scripts/appstore-metadata.py status         # version state, builds, screenshot states
   python3 scripts/appstore-metadata.py attach-build [BUILD_NUMBER|latest]
+  python3 scripts/appstore-metadata.py territory CHN off   # e.g. leave out China mainland
   python3 scripts/appstore-metadata.py submit         # submit the version for review
 
 Optional env: ASC_REVIEW_PHONE (review contact phone), ASC_BUNDLE_ID (default com.rudransh.followcam).
@@ -315,6 +316,41 @@ def upload_screenshots(loc, display_type="APP_IPHONE_67"):
     raise RuntimeError("screenshots still processing after 5 minutes")
 
 
+def set_territory(aid, territory, available):
+    """Turn one territory on/off (e.g. CHN off: China mainland needs extra licences/forms)."""
+    avail = get(f"/v1/apps/{aid}/appAvailabilityV2")["data"]
+    url = f"/v2/appAvailabilities/{avail['id']}/territoryAvailabilities?include=territory&limit=200"
+    while url:
+        page = get(url)
+        for ta in page["data"]:
+            tid = ta["relationships"]["territory"]["data"]["id"]
+            if tid == territory:
+                if ta["attributes"].get("available") != available:
+                    call("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {"data": {"type": "territoryAvailabilities",
+                         "id": ta["id"], "attributes": {"available": available}}})
+                return territory_state(aid, territory)
+        url = page.get("links", {}).get("next")
+    raise RuntimeError(f"territory {territory} not found")
+
+
+def territory_state(aid, territory):
+    """Reads one territory's availability (the instance endpoint isn't readable; list instead)."""
+    avail = get(f"/v1/apps/{aid}/appAvailabilityV2")["data"]
+    url = f"/v2/appAvailabilities/{avail['id']}/territoryAvailabilities?include=territory&limit=200"
+    available = 0
+    found = None
+    while url:
+        page = get(url)
+        for ta in page["data"]:
+            tid = ta["relationships"]["territory"]["data"]["id"]
+            available += 1 if ta["attributes"].get("available") else 0
+            if tid == territory:
+                found = ta["attributes"]
+        url = page.get("links", {}).get("next")
+    print(f"  {territory}: available={found and found.get('available')}; {available} territories available in total")
+    return found
+
+
 # ---------- builds / submission ----------
 
 def builds(aid):
@@ -383,6 +419,8 @@ def main():
         upload_screenshots(loc)
     elif cmd == "attach-build":
         attach_build(aid, editable_version(aid), sys.argv[2] if len(sys.argv) > 2 else "latest")
+    elif cmd == "territory":   # territory CHN off|on
+        set_territory(aid, sys.argv[2], sys.argv[3] == "on")
     elif cmd == "submit":
         submit(aid, editable_version(aid))
     else:
