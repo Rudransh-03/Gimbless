@@ -8,10 +8,12 @@ App Store Connect setup for Gimbless via the official API (stdlib only).
   python3 scripts/appstore-metadata.py screenshots [--dry-run]   # replace screenshots with store/appstore/*.png
   python3 scripts/appstore-metadata.py attach-build [BUILD_NUMBER|latest]
   python3 scripts/appstore-metadata.py territory CHN off   # e.g. leave out China mainland
+  python3 scripts/appstore-metadata.py review-notes [--dry-run]   # App Review notes from store/appstore/REVIEW_REPLY.md
   python3 scripts/appstore-metadata.py submit         # submit the version for review
 
 Optional env: ASC_REVIEW_PHONE (review contact phone), ASC_BUNDLE_ID (default com.rudransh.followcam).
-Listing text comes from APPSTORE.md; screenshots from store/appstore/*.png.
+Listing text comes from APPSTORE.md; App Review notes from store/appstore/REVIEW_REPLY.md (the
+guideline 2.1 answers); screenshots from store/appstore/*.png.
 The JWT is signed by scripts/asc-token.swift (CryptoKit), compiled to a temp dir on first use.
 App Privacy ("Data Not Collected") and App Store Connect's compliance forms (e.g. the security
 and AI-generated-content declarations required for new apps) are not in the public API: complete
@@ -109,12 +111,24 @@ def listing():
         "description": unwrap(block("Description")),
         "keywords": keywords[:100],
         "promotionalText": unwrap(block("Promotional text"))[:170],
-        "reviewNotes": unwrap(block("App Review notes")),
+        "reviewNotes": review_notes() or unwrap(block("App Review notes")),
         "subtitle": "Auto-follow selfie reels",
         "supportUrl": "https://github.com/Rudransh-03/Gimbless",
         "privacyPolicyUrl": "https://github.com/Rudransh-03/Gimbless/blob/main/PRIVACY.md",
         "copyright": "2026 Rudransh Tyagi",
     }
+
+
+def review_notes():
+    # The numbered answers of the reply to App Review; point 1 says where the recording is.
+    path = os.path.join(ROOT, "store", "appstore", "REVIEW_REPLY.md")
+    if not os.path.exists(path):
+        return None
+    reply = open(path, encoding="utf-8").read().split("<!-- reply -->", 1)[1].split("<!-- /reply -->", 1)[0]
+    answers = reply[reply.index("1. "):].split("\n\nWe have added", 1)[0].strip()
+    return re.sub(r"(1\. Screen recording\n)[^\n]*", r"\1A screen recording on a physical iPhone, from launch through the "
+                  "typical flow, is attached to our reply to App Review in App Store Connect. There are no accounts, "
+                  "user-generated content sharing, or paid content.", answers)
 
 
 # ---------- lookups ----------
@@ -273,6 +287,23 @@ def set_review_detail(ver, text):
         call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
              "relationships": {"appStoreVersion": rel("appStoreVersions", ver["id"])}}})
     print("  review contact + notes set" + ("" if phone else " (no phone: set ASC_REVIEW_PHONE)"))
+
+
+def set_review_notes(ver, dry_run=False):
+    notes = review_notes()
+    if not notes:
+        sys.exit("store/appstore/REVIEW_REPLY.md not found")
+    if len(notes) > 4000:
+        sys.exit(f"notes are {len(notes)} chars; App Store Connect allows 4000")
+    if dry_run:
+        print(notes + f"\n\n({len(notes)} chars, not uploaded)")
+        return
+    existing = get(f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail").get("data")
+    if not existing:
+        sys.exit("no App Review Information yet; run setup first")
+    call("PATCH", f"/v1/appStoreReviewDetails/{existing['id']}", {"data": {"type": "appStoreReviewDetails",
+         "id": existing["id"], "attributes": {"notes": notes}}})
+    print(f"  review notes set ({len(notes)} chars)")
 
 
 def version_localization(ver, locale="en-US"):
@@ -442,6 +473,8 @@ def main():
         attach_build(aid, editable_version(aid), sys.argv[2] if len(sys.argv) > 2 else "latest")
     elif cmd == "territory":   # territory CHN off|on
         set_territory(aid, sys.argv[2], sys.argv[3] == "on")
+    elif cmd == "review-notes":   # review-notes [--dry-run]: notes only, does not resubmit
+        set_review_notes(editable_version(aid, create=False), dry_run="--dry-run" in sys.argv)
     elif cmd == "submit":
         submit(aid, editable_version(aid))
     else:
