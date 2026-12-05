@@ -65,6 +65,8 @@ class Pipeline(
     private var lastSubmit = -1.0
     /** Debug: write the next tracker frame to this file (set via the launch extra "dumpAnalysis"). */
     @Volatile var dumpAnalysisTo: java.io.File? = null
+    /** Debug demo input (a video file instead of the camera): stamp frames with the monotonic clock. */
+    @Volatile var useWallClock = false
 
     private var previewSurface: EGLSurface? = null
     private var previewW = 0
@@ -147,7 +149,7 @@ class Pipeline(
             egl.makeCurrentPbuffer()
             surfaceTexture.updateTexImage()
             surfaceTexture.getTransformMatrix(stMatrix)
-            val ns = surfaceTexture.timestamp
+            val ns = if (useWallClock) System.nanoTime() else surfaceTexture.timestamp
             val time = ns / 1e9
             val s = settings
             solver.params = s.solver

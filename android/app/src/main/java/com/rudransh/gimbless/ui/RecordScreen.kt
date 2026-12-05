@@ -55,14 +55,14 @@ import com.rudransh.gimbless.AppModel
 import com.rudransh.gimbless.core.CaptureMode
 
 @Composable
-fun RecordScreen(model: AppModel, cameraGranted: Boolean, requestPermissions: () -> Unit) {
+fun RecordScreen(model: AppModel, cameraGranted: Boolean, requestPermissions: () -> Unit, startWithSettings: Boolean = false) {
     val settings by model.settings.state.collectAsState()
     val recording by model.isRecording.collectAsState()
     val countdown by model.countdown.collectAsState()
     val toast by model.toast.collectAsState()
     val debug by model.debug.collectAsState()
     val error by model.cameraError.collectAsState()
-    var showSettings by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(startWithSettings) }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         // Preview: exactly the recorded crop, 9:16, mirrored like a selfie.

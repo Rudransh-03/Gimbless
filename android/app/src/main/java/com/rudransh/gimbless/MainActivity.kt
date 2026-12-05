@@ -36,12 +36,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         cameraGranted.value = hasCamera()
-        model.dumpAnalysis = intent.getBooleanExtra("dumpAnalysis", false)
-        model.camera.debugUseBack = intent.getBooleanExtra("backCamera", false)
+        var startWithSettings = false
+        if (BuildConfig.DEBUG) startWithSettings = applyDebugExtras()
         setContent {
             GimblessTheme {
                 val granted by cameraGranted
-                RecordScreen(model, cameraGranted = granted, requestPermissions = { askPermissions() })
+                RecordScreen(model, cameraGranted = granted, requestPermissions = { askPermissions() },
+                    startWithSettings = startWithSettings)
             }
         }
         // Hide the status bar while recording.
@@ -52,7 +53,30 @@ class MainActivity : ComponentActivity() {
                 if (rec) insets.hide(WindowInsetsCompat.Type.systemBars()) else insets.show(WindowInsetsCompat.Type.systemBars())
             }
         }
-        if (!hasCamera()) askPermissions()
+        if (!hasCamera() && model.demoPath == null) askPermissions()
+    }
+
+    /**
+     * Debug builds only (store screenshots / device checks), via `adb shell am start ... --es/--ez`:
+     * demoVideo=<file path> plays a video instead of the camera; mode=<follow|bounce|beatSync|pushIn>;
+     * showDebug, demoSong (generated beat for Beat Sync), demoRecord (start a take), demoSettings
+     * (open settings), dumpAnalysis, backCamera. Returns whether to open settings.
+     */
+    private fun applyDebugExtras(): Boolean {
+        model.dumpAnalysis = intent.getBooleanExtra("dumpAnalysis", false)
+        model.camera.debugUseBack = intent.getBooleanExtra("backCamera", false)
+        val demo = intent.getStringExtra("demoVideo") ?: return false
+        model.demoPath = demo
+        intent.getStringExtra("demoLabel")?.let { model.demoLabel = it }
+        intent.getStringExtra("mode")?.let { m -> model.settings.update { it.copy(mode = com.rudransh.gimbless.core.CaptureMode.fromId(m)) } }
+        val dbg = intent.getBooleanExtra("showDebug", false)
+        model.settings.update { it.copy(showDebug = dbg, countdown = false, use60fps = true) }
+        cameraGranted.value = true
+        if (intent.getBooleanExtra("demoSong", false)) model.loadDemoSong()
+        if (intent.getBooleanExtra("demoRecord", false)) {
+            lifecycleScope.launch { kotlinx.coroutines.delay(2500); model.recordTapped() }
+        }
+        return intent.getBooleanExtra("demoSettings", false)
     }
 
     private fun askPermissions() {
@@ -63,7 +87,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (hasCamera()) model.startCamera()
+        if (hasCamera() || model.demoPath != null) model.startCamera()
     }
 
     override fun onPause() {

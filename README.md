@@ -12,7 +12,7 @@ as a 1080x1920 video, in Photos on iPhone and the gallery on Android.
 | `android/` | Android app: Kotlin/Compose, Camera2, ML Kit, OpenGL ES, MediaCodec. Records 10-bit HLG HDR on phones that support it. |
 | `shared/` | The cross-platform contract: golden test data plus its generator. |
 | `scripts/` | `release.sh` (iOS upload), `android-release.sh` (Play bundle). |
-| `store/` | Play Store icon (512) and feature graphic (1024×500). |
+| `store/` | `appstore/` (App Store screenshots, footage sources) and `play/` (Play release kit: listing, icon, feature graphic, screenshots, plus the git-ignored .aab and mapping). |
 
 ## What's left for you
 
@@ -35,7 +35,8 @@ as a 1080x1920 video, in Photos on iPhone and the gallery on Android.
    - Create the account.
    - Run `./scripts/android-release.sh`.
    - Upload the .aab to closed testing (12 testers × 14 days).
-   - Paste `PLAYSTORE.md`. The icon and feature graphic are in `store/`.
+   - Everything is in `store/play/`: the bundle, the mapping file, the icon, the feature graphic,
+     the screenshots, and `LISTING.md` (copy plus the full Play Console checklist).
    - Apply for production.
 
 **Privacy policy URL** (both stores): https://github.com/Rudransh-03/Gimbless/blob/main/PRIVACY.md
@@ -119,7 +120,7 @@ The Run scheme builds **Release**, so the app runs at full speed and works witho
 4. **Closed testing first**: new personal accounts must run a closed test with **12+ testers for
    14 days** before production. Upload the .aab to Testing → Closed testing and invite testers by
    email or Google Group.
-5. **Fill the listing** from `PLAYSTORE.md` (Data safety: no data collected), then apply for
+5. **Fill the listing** from `store/play/LISTING.md` (Data safety: no data collected), then apply for
    production and roll out.
 
 Updates: re-run the script (the version code comes from the clock), upload the new .aab, roll out.
@@ -206,6 +207,8 @@ See `DECISIONS.md` for every design choice and the numbers behind it.
 - No Replay (debug) mode. The debug overlay shows a schematic instead of a camera thumbnail.
 - Orientation and face tracking were verified on the emulator (webcam front camera, upright, face
   tracked at 30 Hz).
+- ML Kit's fast face detector can miss faces in dim, smoky stage lighting (seen with stock footage).
+  The frame then holds and drifts to centre. Good front light avoids it.
 
 **iPhone**:
 

@@ -6,3 +6,7 @@ xcuserdata/
 build-device/
 build-release/
 __pycache__/
+
+# Play release artifacts (rebuilt by scripts/android-release.sh)
+store/play/*.aab
+store/play/mapping.txt

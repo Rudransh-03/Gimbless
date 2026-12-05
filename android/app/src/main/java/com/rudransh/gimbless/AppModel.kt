@@ -1,10 +1,14 @@
 package com.rudransh.gimbless
 
 import android.app.Application
+import android.media.MediaMetadataRetriever
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.OpenableColumns
+import android.util.Range
+import android.util.Size
 import android.view.Surface
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -29,6 +33,9 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.sin
 
 /** Screen state + orchestration (Android counterpart of the iOS AppModel). */
 class AppModel(app: Application) : AndroidViewModel(app) {
@@ -86,6 +93,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun startCamera() {
         if (running) return
+        demoPath?.let { startDemo(it); return }
         val s = settings.value
         val throttle = power.currentThermalStatus >= PowerManager.THERMAL_STATUS_CRITICAL
         val cfg = camera.chooseConfig(if (s.use60fps && !throttle) 60 else 30, s.autoLowLightFps)
@@ -116,10 +124,79 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (isRecording.value) stopRecording()
         countdownJob?.cancel(); countdown.value = null
         camera.stop()
+        demoPlayer?.release(); demoPlayer = null
         pipeline?.release(); pipeline = null
         tracker?.close(); tracker = null
         songPlayer.stopPlayback()
         running = false
+    }
+
+    // Debug-only demo input, used to capture store screenshots on the emulator without filming
+    // anyone: plays a stock video through the real pipeline (ML Kit tracking, solver, renderer)
+    // instead of the camera. Only reachable from MainActivity behind BuildConfig.DEBUG.
+
+    /** Video file to use instead of the camera (debug screenshots). */
+    var demoPath: String? = null
+    /** Format chip text shown in demo mode. */
+    var demoLabel = "3840p·60 HDR"
+    var demoMode = false; private set
+    private var demoPlayer: MediaPlayer? = null
+
+    private fun startDemo(path: String) {
+        val mmr = MediaMetadataRetriever().apply { setDataSource(path) }
+        val w = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)!!.toInt()
+        val h = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)!!.toInt()
+        val rot = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+        mmr.release()
+        val upW = if (rot % 180 != 0) h else w
+        val upH = if (rot % 180 != 0) w else h
+        val cfg = CameraController.Config("demo", Size(upW, upH), 30, Range(30, 30), 0,
+            timestampRealtime = false, supports60 = true, hlgCapable = false)
+        config = cfg
+        val s = settings.value
+        val t = Tracker(upW.toDouble(), upH.toDouble())
+        val p = Pipeline(upW.toDouble(), upH.toDouble(), 0, w, h, t, s, wantHdr = false)
+        p.useWallClock = true
+        p.beats = analysis.value?.beats.orEmpty()
+        p.onDebug = { debug.value = it.copy(edgeHint = null) }
+        p.onTakeStarted = { takeStartedAt = SystemClock.elapsedRealtime() }
+        previewSurface?.let { p.setPreviewSurface(it, previewSize.first, previewSize.second) }
+        tracker = t; pipeline = p
+        hdrActive = false
+        formatLabel.value = demoLabel
+        demoPlayer = MediaPlayer().apply {
+            setDataSource(path)
+            setSurface(Surface(p.surfaceTexture))
+            isLooping = true
+            setVolume(0f, 0f)
+            prepare()
+            start()
+        }
+        demoMode = true
+        running = true
+    }
+
+    /** A generated 20 s, 128 BPM beat for the Beat Sync screenshot (analysed by the real detector). */
+    fun loadDemoSong() {
+        val sr = 22_050.0
+        val s = FloatArray((20 * sr).toInt())
+        var t = 0.25
+        var n = 0
+        while (t < 19.8) {
+            val i0 = (t * sr).toInt()
+            val amp = if (n % 4 == 0) 0.9f else 0.55f
+            for (j in 0 until (0.12 * sr).toInt()) {
+                if (i0 + j >= s.size) break
+                val x = j / sr
+                s[i0 + j] += amp * (sin(2 * PI * (55 + 90 * exp(-x / 0.03)) * x) * exp(-x / 0.07)).toFloat()
+            }
+            t += 60.0 / 128
+            n++
+        }
+        val a = BeatDetector.analyze(s, sr)
+        songTitle.value = "Midnight Bars"
+        analysis.value = a
+        pipeline?.beats = a.beats
     }
 
     fun setPreviewSurface(surface: Surface?, width: Int, height: Int) {

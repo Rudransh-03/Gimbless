@@ -1,4 +1,5 @@
-// Generates store graphics: store/play-icon-512.png and store/feature-graphic-1024x500.png.
+// Generates Play store graphics: store/play/play-icon-512.png and store/play/feature-graphic-1024x500.png
+// (run with the output directory store/play).
 // Usage: storegen <outDir> <icon-1024.png>
 import CoreGraphics
 import CoreText
