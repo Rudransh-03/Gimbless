@@ -20,12 +20,17 @@ as a 1080x1920 video, in Photos on iPhone and the gallery on Android.
    - Plug the phone in with USB debugging on, then run `cd android && ./gradlew :app:installDebug`.
    - Record one take and check the picture is upright and the frame follows you.
    - If the HDR video colours look wrong, turn off Settings → "HDR video" and tell me.
-2. **App Store** ($99/yr):
-   - Enroll and wait for approval.
-   - Create the app in App Store Connect.
-   - Run `./scripts/release.sh <TEAM_ID>`.
-   - Paste `APPSTORE.md` and add screenshots.
-   - Submit.
+2. **App Store**:
+   - Done:
+     - Listing text, categories, age rating 4+, free price and all territories.
+     - Review contact and the 5 screenshots (`store/appstore/`).
+     - Build attached, all via `scripts/appstore-metadata.py`.
+   - Left: complete the compliance forms App Store Connect shows for new apps (security and
+     AI-generated-content declarations). They're web-only.
+   - Then submit: click "Add for Review" → Submit, or run
+     `python3 scripts/appstore-metadata.py submit` with the `ASC_*` environment variables set.
+   - Re-capture screenshots: `./scripts/appstore-screenshots.sh` (simulator, debug-only demo mode,
+     no real faces).
 3. **Google Play** ($25 once):
    - Create the account.
    - Run `./scripts/android-release.sh`.

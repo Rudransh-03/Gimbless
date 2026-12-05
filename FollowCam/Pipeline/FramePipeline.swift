@@ -67,6 +67,19 @@ final class FramePipeline: @unchecked Sendable {
     var onDebug: ((DebugInfo) -> Void)?
     var onTakeStarted: ((Double) -> Void)?
 
+    #if DEBUG
+    /// Demo mode (screenshots): tracking comes from injectTracking instead of Vision.
+    private var externalTracking = false
+
+    func injectTracking(_ r: TrackingResult) {
+        stateLock.lock()
+        externalTracking = true
+        latest = r
+        latestConsumed = false
+        stateLock.unlock()
+    }
+    #endif
+
     init(renderer: Renderer) {
         self.renderer = renderer
         tracker.onSmall = { [weak self] small in
@@ -209,7 +222,19 @@ final class FramePipeline: @unchecked Sendable {
         energy.sensitivity = s.energySensitivity
 
         // Vision on a small upright copy, rate limited, never queued.
-        if time - lastVisionSubmit >= 1 / hzLimit - 0.002, !tracker.isBusy {
+        var useVision = true
+        #if DEBUG
+        stateLock.lock(); let external = externalTracking; stateLock.unlock()
+        if external {
+            useVision = false
+            // Keep the debug thumbnail alive (nothing else touches the small pool in demo mode).
+            if time - lastVisionSubmit >= 0.25, let small = renderer.downscale(image) {
+                lastVisionSubmit = time
+                stateLock.lock(); lastSmall = small; stateLock.unlock()
+            }
+        }
+        #endif
+        if useVision, time - lastVisionSubmit >= 1 / hzLimit - 0.002, !tracker.isBusy {
             lastVisionSubmit = time
             tracker.submit(image, renderer: renderer, time: time, sourceSize: size)
         }

@@ -24,6 +24,7 @@
 		93E32BF4BA68682DC8001E52 /* MotionEnergyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 699C2ACB82CA951BF9A337E8 /* MotionEnergyTests.swift */; };
 		995007F139557DF565AD2196 /* BeatDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F783CD01930547D4A0BACB4F /* BeatDetectorTests.swift */; };
 		A0040A82A2085CB736729D6B /* CropSolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FD75A2D83C9F2ACB5ABED4A /* CropSolver.swift */; };
+		C0CDDACA16213F9D85632A35 /* DemoSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 778410448E11924ED44B6226 /* DemoSource.swift */; };
 		C44873FB0682824EB0367BDF /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC89E734CA3B41F92BB4042E /* CameraController.swift */; };
 		C8772E97BE2AF0B85C004A79 /* CropSolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35007D59488DAF6E061343ED /* CropSolverTests.swift */; };
 		D5A9E88F2DB283AD24790B46 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C305B85AE75DE78A60E2A4F /* SettingsStore.swift */; };
@@ -58,6 +59,7 @@
 		65B77AB1E3121D74B08AFE05 /* ReplaySource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplaySource.swift; sourceTree = "<group>"; };
 		699C2ACB82CA951BF9A337E8 /* MotionEnergyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEnergyTests.swift; sourceTree = "<group>"; };
 		6C305B85AE75DE78A60E2A4F /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		778410448E11924ED44B6226 /* DemoSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSource.swift; sourceTree = "<group>"; };
 		8AF81358D02D3D71B30F2CC5 /* MotionEnergy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionEnergy.swift; sourceTree = "<group>"; };
 		AFF5BA004CA69D36329AFE04 /* Smoothing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Smoothing.swift; sourceTree = "<group>"; };
 		B3030F93126BF355F0F77252 /* Renderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Renderer.swift; sourceTree = "<group>"; };
@@ -201,6 +203,7 @@
 				88432694D94264D9D58167C6 /* Audio */,
 				8927D14D1544389FF87A2219 /* Camera */,
 				AE31D85FA1D2CCA62B3F14ED /* Core */,
+				FB80330A24EF7C77DCC67A03 /* Demo */,
 				AE4B30CAEA1431F0454F20F9 /* Pipeline */,
 				10929FD3A39A2F5C963B8D4D /* Recording */,
 				53316E9B7A9DB3179594C300 /* Render */,
@@ -209,6 +212,14 @@
 				95CFE44B07D6F04347E0E13A /* Vision */,
 			);
 			path = FollowCam;
+			sourceTree = "<group>";
+		};
+		FB80330A24EF7C77DCC67A03 /* Demo */ = {
+			isa = PBXGroup;
+			children = (
+				778410448E11924ED44B6226 /* DemoSource.swift */,
+			);
+			path = Demo;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -312,6 +323,7 @@
 				C44873FB0682824EB0367BDF /* CameraController.swift in Sources */,
 				A0040A82A2085CB736729D6B /* CropSolver.swift in Sources */,
 				5F9C1D6C1634AAB8E6AC523D /* DebugOverlayView.swift in Sources */,
+				C0CDDACA16213F9D85632A35 /* DemoSource.swift in Sources */,
 				2095177DA1B28B39DC6D2C7C /* FollowCamApp.swift in Sources */,
 				DFDA6B39C68FB28E376D854D /* FramePipeline.swift in Sources */,
 				1E8FF92A4FC35746B7761939 /* MotionEnergy.swift in Sources */,

@@ -80,8 +80,39 @@ final class AppModel: ObservableObject {
                 MainActor.assumeIsolated { self?.thermalChanged() }
             })
         thermalChanged()
+        #if DEBUG
+        if DemoSource.isEnabled { startDemo(); return }
+        #endif
         startCamera()
     }
+
+    #if DEBUG
+    private var demo: DemoSource?
+
+    /// Screenshot demo: illustrated performer instead of the camera (see DemoSource).
+    private func startDemo() {
+        let d = DemoSource()
+        let pipe = pipeline
+        d.onFrame = { pb, t in pipe.process(pb, time: t, orientation: .up) }
+        d.onTracking = { r in pipe.injectTracking(r) }
+        formatInfo = CameraController.FormatInfo(width: 3840, height: 2160, fps: 60, supports60: true, hdr: true)
+        cameraState = .running
+        if DemoSource.has("-FCDemoSong") {
+            let a = DemoSource.demoSongAnalysis()
+            analysis = a
+            songTitle = "Midnight Bars"
+            pipeline.setBeats(a.beats)
+        }
+        d.start()
+        demo = d
+        if DemoSource.has("-FCDemoRecord") {
+            Task {
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                startRecording()
+            }
+        }
+    }
+    #endif
 
     private func startCamera() {
         guard CameraController.isAvailable else {

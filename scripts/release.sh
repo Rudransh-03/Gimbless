@@ -7,6 +7,9 @@
 # app already created in App Store Connect with bundle id com.rudransh.followcam.
 # The build number is set from the clock, so every upload is unique.
 set -euo pipefail
+# Xcode's export shells out to `rsync -E`; a Homebrew rsync earlier on PATH doesn't support it
+# ("Copy failed"). Make sure Apple's tools win.
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 
 TEAM_ID="${1:?usage: ./scripts/release.sh <TEAM_ID>  (find it at developer.apple.com > Membership)}"
 cd "$(dirname "$0")/.."

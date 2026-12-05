@@ -77,7 +77,12 @@ struct RecordView: View {
         .statusBarHidden(model.isRecording)
         .persistentSystemOverlays(model.isRecording ? .hidden : .automatic)
         .sheet(isPresented: $showSettings) { SettingsView() }
-        .onAppear { model.onAppear() }
+        .onAppear {
+            model.onAppear()
+            #if DEBUG
+            if DemoSource.has("-FCDemoShowSettings") { showSettings = true }
+            #endif
+        }
         .onChange(of: replayItem) { _, item in
             guard let item else { return }
             loadingReplay = true
@@ -150,7 +155,8 @@ struct RecordView: View {
 
     @ViewBuilder private var statusChips: some View {
         if let f = model.formatInfo {
-            Text("\(max(f.width, f.height))p·\(f.fps)\(f.hdr ? " HDR" : "")")
+            // verbatim: a plain interpolated Int would be localised ("3,840p").
+            Text(verbatim: "\(max(f.width, f.height))p·\(f.fps)\(f.hdr ? " HDR" : "")")
                 .font(.caption2.monospaced())
                 .padding(.horizontal, 6).padding(.vertical, 3)
                 .background(.white.opacity(0.12), in: Capsule())
