@@ -5,6 +5,7 @@ App Store Connect setup for Gimbless via the official API (stdlib only).
   export ASC_KEY_ID=XXXXXXXXXX ASC_ISSUER_ID=xxxxxxxx-xxxx-... ASC_KEY_PATH=~/.appstoreconnect/private_keys/AuthKey_XXXX.p8
   python3 scripts/appstore-metadata.py setup          # listing text, categories, age rating, price, review info, screenshots
   python3 scripts/appstore-metadata.py status         # version state, builds, screenshot states
+  python3 scripts/appstore-metadata.py screenshots [--dry-run]   # replace screenshots with store/appstore/*.png
   python3 scripts/appstore-metadata.py attach-build [BUILD_NUMBER|latest]
   python3 scripts/appstore-metadata.py territory CHN off   # e.g. leave out China mainland
   python3 scripts/appstore-metadata.py submit         # submit the version for review
@@ -274,17 +275,31 @@ def set_review_detail(ver, text):
     print("  review contact + notes set" + ("" if phone else " (no phone: set ASC_REVIEW_PHONE)"))
 
 
-def upload_screenshots(loc, display_type="APP_IPHONE_67"):
+def version_localization(ver, locale="en-US"):
+    locs = get(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")["data"]
+    return next((l for l in locs if l["attributes"]["locale"] == locale), locs[0])
+
+
+def upload_screenshots(loc, display_type="APP_IPHONE_67", dry_run=False):
+    """Replaces the whole screenshot set: deletes what's there, uploads store/appstore/*.png in
+    filename order, waits for processing, then fixes the display order."""
     folder = os.path.join(ROOT, "store", "appstore")
     files = sorted(f for f in os.listdir(folder) if f.endswith(".png"))
     sets = get(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
     sset = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == display_type), None)
+    existing = get(f"/v1/appScreenshotSets/{sset['id']}/appScreenshots")["data"] if sset else []
+    if dry_run:
+        print(f"  [{loc['attributes']['locale']} {display_type}] would delete {len(existing)}: "
+              + ", ".join(o["attributes"].get("fileName", o["id"]) for o in existing))
+        print(f"  would upload {len(files)}: " + ", ".join(files))
+        return
     if sset is None:
         sset = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
                     "attributes": {"screenshotDisplayType": display_type},
                     "relationships": {"appStoreVersionLocalization": rel("appStoreVersionLocalizations", loc["id"])}}})["data"]
-    for old in get(f"/v1/appScreenshotSets/{sset['id']}/appScreenshots")["data"]:
+    for old in existing:
         call("DELETE", f"/v1/appScreenshots/{old['id']}")
+        print(f"  deleted {old['attributes'].get('fileName', old['id'])}")
     ids = []
     for name in files:
         path = os.path.join(folder, name)
@@ -302,18 +317,22 @@ def upload_screenshots(loc, display_type="APP_IPHONE_67"):
              "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(blob).hexdigest()}}})
         ids.append(shot["id"])
         print(f"  uploaded {name}")
-    call("PATCH", f"/v1/appScreenshotSets/{sset['id']}/relationships/appScreenshots",
-         {"data": [{"type": "appScreenshots", "id": i} for i in ids]})
     for _ in range(60):
         states = [get(f"/v1/appScreenshots/{i}")["data"]["attributes"]["assetDeliveryState"]["state"] for i in ids]
         if all(s == "COMPLETE" for s in states):
-            print(f"  {len(ids)} screenshots processed ({display_type})")
-            return
+            break
         if any(s == "FAILED" for s in states):
             errs = [get(f"/v1/appScreenshots/{i}")["data"]["attributes"]["assetDeliveryState"].get("errors") for i in ids]
             raise RuntimeError(f"screenshot processing failed: {errs}")
         time.sleep(5)
-    raise RuntimeError("screenshots still processing after 5 minutes")
+    else:
+        raise RuntimeError("screenshots still processing after 5 minutes")
+    call("PATCH", f"/v1/appScreenshotSets/{sset['id']}/relationships/appScreenshots",
+         {"data": [{"type": "appScreenshots", "id": i} for i in ids]})
+    now = [o["attributes"].get("fileName") for o in get(f"/v1/appScreenshotSets/{sset['id']}/appScreenshots")["data"]]
+    if now != files:
+        raise RuntimeError(f"screenshot set is {now}, expected {files}")
+    print(f"  {len(ids)} screenshots processed and ordered ({display_type}): {', '.join(now)}")
 
 
 def set_territory(aid, territory, available):
@@ -417,6 +436,8 @@ def main():
         set_availability(aid)
         set_review_detail(ver, text)
         upload_screenshots(loc)
+    elif cmd == "screenshots":   # screenshots [--dry-run]: replace the iPhone screenshot set
+        upload_screenshots(version_localization(editable_version(aid, create=False)), dry_run="--dry-run" in sys.argv)
     elif cmd == "attach-build":
         attach_build(aid, editable_version(aid), sys.argv[2] if len(sys.argv) > 2 else "latest")
     elif cmd == "territory":   # territory CHN off|on
