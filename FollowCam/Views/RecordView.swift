@@ -15,6 +15,15 @@ struct RecordView: View {
 
     private var mode: CaptureMode { CaptureMode(rawValue: modeRaw) ?? .follow }
 
+    /// Stock screenshot footage frames faces high; the placement hint isn't meant for it.
+    private var hideEdgeHint: Bool {
+        #if DEBUG
+        return DemoSource.videoPath != nil
+        #else
+        return false
+        #endif
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -29,7 +38,7 @@ struct RecordView: View {
 
             VStack(spacing: 10) {
                 topBar
-                if let hint = model.debug.edgeHint, !model.isRecording {
+                if let hint = model.debug.edgeHint, !model.isRecording, !hideEdgeHint {
                     Label(hint, systemImage: "arrow.up.and.down.and.arrow.left.and.right")
                         .font(.caption.weight(.medium))
                         .padding(.horizontal, 10).padding(.vertical, 6)

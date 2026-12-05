@@ -88,13 +88,32 @@ final class AppModel: ObservableObject {
 
     #if DEBUG
     private var demo: DemoSource?
+    private var demoVideo: ReplaySource?
 
     /// Screenshot demo: illustrated performer instead of the camera (see DemoSource).
     private func startDemo() {
-        let d = DemoSource()
         let pipe = pipeline
-        d.onFrame = { pb, t in pipe.process(pb, time: t, orientation: .up) }
-        d.onTracking = { r in pipe.injectTracking(r) }
+        if let path = DemoSource.videoPath {
+            // Real footage through the full pipeline, tracked by Vision.
+            let r = ReplaySource()
+            let track = DemoTrack.path.flatMap { DemoTrack(path: $0) }
+            r.onFrame = { pb, t, o in
+                if let track {
+                    // ReplaySource starts each loop at (clip length + 0.5 s) after the previous one.
+                    let loop = track.duration + 0.5
+                    let rel = loop > 0.5 ? t.seconds.truncatingRemainder(dividingBy: loop) : t.seconds
+                    if let res = track.result(rel: rel, now: t.seconds) { pipe.injectTracking(res) }
+                }
+                pipe.process(pb, time: t, orientation: o)
+            }
+            r.start(url: URL(fileURLWithPath: path))
+            demoVideo = r
+        }
+        let d = DemoSource()
+        if demoVideo == nil {
+            d.onFrame = { pb, t in pipe.process(pb, time: t, orientation: .up) }
+            d.onTracking = { r in pipe.injectTracking(r) }
+        }
         formatInfo = CameraController.FormatInfo(width: 3840, height: 2160, fps: 60, supports60: true, hdr: true)
         cameraState = .running
         if DemoSource.has("-FCDemoSong") {
@@ -103,7 +122,7 @@ final class AppModel: ObservableObject {
             songTitle = "Midnight Bars"
             pipeline.setBeats(a.beats)
         }
-        d.start()
+        if demoVideo == nil { d.start() }
         demo = d
         if DemoSource.has("-FCDemoRecord") {
             Task {

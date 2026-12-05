@@ -8,11 +8,20 @@ import UIKit
 /// with a head bob and hand hits. Frames go through the real FramePipeline (solver, effects,
 /// renderer); tracking is fed from the known drawing positions instead of Vision.
 ///
-/// Launch arguments: -FCDemo (required), -FCDemoSong (Beat Sync with a generated beat),
-/// -FCDemoRecord (start a take), -FCDemoShowSettings (open settings).
+/// Launch arguments: -FCDemo (required), -FCDemoVideo <path> (real footage instead of the
+/// illustration), -FCDemoSong (Beat Sync with a generated beat), -FCDemoRecord (start a take),
+/// -FCDemoShowSettings (open settings).
 final class DemoSource {
     static var isEnabled: Bool { ProcessInfo.processInfo.arguments.contains("-FCDemo") }
     static func has(_ arg: String) -> Bool { ProcessInfo.processInfo.arguments.contains(arg) }
+
+    /// `-FCDemoVideo <path>`: play a real (stock) video through the pipeline instead of the
+    /// illustration; tracking then comes from the real Vision tracker.
+    static var videoPath: String? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-FCDemoVideo"), i + 1 < a.count else { return nil }
+        return a[i + 1]
+    }
 
     let size = CGSize(width: 2160, height: 3840)
     private let queue = DispatchQueue(label: "followcam.demo", qos: .userInteractive)
@@ -211,6 +220,59 @@ final class DemoSource {
         c.fillEllipse(in: CGRect(x: 30, y: 150, width: 200, height: 110)) // sleeve
         c.setFillColor(color(0xc98b62))
         c.fillEllipse(in: CGRect(x: 50, y: 20, width: 160, height: 180))
+    }
+}
+/// Tracking recorded offline on the Mac (shared/tools/screenshots/track.swift), replayed in sync
+/// with `-FCDemoVideo` footage because Vision returns nothing in the iOS Simulator.
+/// `-FCDemoTrack <json>`.
+final class DemoTrack {
+    private struct Sample { let t: Double; let result: (Double) -> TrackingResult }
+    private var samples: [Sample] = []
+    private(set) var duration: Double = 0
+    private var lastIndex = -1
+
+    static var path: String? {
+        let a = ProcessInfo.processInfo.arguments
+        guard let i = a.firstIndex(of: "-FCDemoTrack"), i + 1 < a.count else { return nil }
+        return a[i + 1]
+    }
+
+    init?(path: String) {
+        guard let data = FileManager.default.contents(atPath: path),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let frames = json["frames"] as? [[String: Any]] else { return nil }
+        duration = json["duration"] as? Double ?? 0
+        func pt(_ v: Any?) -> CGPoint? {
+            guard let a = v as? [Double], a.count == 2 else { return nil }
+            return CGPoint(x: a[0], y: a[1])
+        }
+        for f in frames {
+            guard let t = f["t"] as? Double else { continue }
+            let face: CGRect? = (f["face"] as? [Double]).map { CGRect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) }
+            let shoulder = pt(f["shoulder"])
+            let lw = pt(f["lw"]), rw = pt(f["rw"]), le = pt(f["le"]), re = pt(f["re"])
+            let hands: [[CGPoint?]] = (f["hands"] as? [[Any]] ?? []).map { $0.map { pt($0) } }
+            samples.append(Sample(t: t) { now in
+                let energy = EnergyObservation(time: now, faceCenter: face.map { CGPoint(x: $0.midX, y: $0.midY) },
+                                               faceHeight: face.map { Double($0.height) }, hands: hands,
+                                               leftWrist: lw, rightWrist: rw, leftElbow: le, rightElbow: re)
+                return TrackingResult(time: now, snapshot: TrackingSnapshot(time: now, face: face, shoulderMid: shoulder),
+                                      energy: energy, hands: hands.flatMap { $0.compactMap { $0 } },
+                                      body: [lw, rw, le, re, shoulder].compactMap { $0 }, duration: 0.02)
+            })
+        }
+    }
+
+    /// The tracking result for video time `rel` (seconds into the clip), or nil if unchanged.
+    func result(rel: Double, now: Double) -> TrackingResult? {
+        var lo = 0, hi = samples.count - 1, idx = -1
+        while lo <= hi {
+            let mid = (lo + hi) / 2
+            if samples[mid].t <= rel { idx = mid; lo = mid + 1 } else { hi = mid - 1 }
+        }
+        guard idx >= 0, idx != lastIndex else { return nil }
+        lastIndex = idx
+        return samples[idx].result(now)
     }
 }
 #endif
