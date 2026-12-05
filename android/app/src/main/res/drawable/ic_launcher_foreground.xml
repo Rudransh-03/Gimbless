@@ -1,9 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same mark as the iOS icon: tilted yellow crop frame with a red record dot. -->
+<!-- Gimbless mark: a viewfinder rolled a few degrees (gimbal feel) framing a person, motion
+     ticks on the leading side, record dot. Drawn in the iOS icon's 1024 design space and scaled
+     into the adaptive icon's 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:rotation="4.6">
-        <path android:pathData="M42.7,35.6h22.6v36.8h-22.6z" android:strokeColor="#FFFFD933" android:strokeWidth="1.8" />
-        <path android:pathData="M54,54m-5.8,0a5.8,5.8 0,1 1,11.6 0a5.8,5.8 0,1 1,-11.6 0" android:fillColor="#FFFF3B45" />
+    android:width="108dp" android:height="108dp" android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:scaleX="0.64" android:scaleY="0.64" android:pivotX="512" android:pivotY="512"
+        android:translateX="15" android:translateY="1">
+        <!-- motion ticks -->
+        <path android:pathData="M118,390 L238,390 M118,512 L288,512 M118,634 L238,634"
+            android:strokeColor="#FF35E0FF" android:strokeWidth="34" android:strokeLineCap="round" />
+        <!-- person -->
+        <path android:pathData="M540,380 a92,92 0 1,1 -0.1,0 Z" android:fillColor="#FFFFFFFF" />
+        <path android:pathData="M375,800 L375,700 Q375,590 540,590 Q705,590 705,700 L705,800 Z" android:fillColor="#FFFFFFFF" />
+        <!-- rolled viewfinder + record dot -->
+        <group android:rotation="-8.02" android:pivotX="540" android:pivotY="512">
+            <path android:pathData="M240,342 L240,246 Q240,192 294,192 L390,192
+                M690,192 L786,192 Q840,192 840,246 L840,342
+                M840,682 L840,778 Q840,832 786,832 L690,832
+                M390,832 L294,832 Q240,832 240,778 L240,682"
+                android:strokeColor="#FFFFD21E" android:strokeWidth="60"
+                android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:pathData="M738,247 a48,48 0 1,1 -0.1,0 Z" android:fillColor="#FFFF3B47" />
+        </group>
     </group>
 </vector>

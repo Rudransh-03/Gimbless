@@ -1,5 +1,5 @@
 // Generates store graphics: store/play-icon-512.png and store/feature-graphic-1024x500.png.
-// Same mark as the app icon (tilted yellow crop frame + red record dot).
+// Usage: storegen <outDir> <icon-1024.png>
 import CoreGraphics
 import CoreText
 import Foundation
@@ -22,16 +22,22 @@ func background(_ ctx: CGContext, _ w: Int, _ h: Int) {
     ctx.drawLinearGradient(grad, start: .zero, end: CGPoint(x: w, y: h), options: [])
 }
 
-func mark(_ ctx: CGContext, center: CGPoint, scale: CGFloat) {
+/// The app icon (FollowCam/Assets.xcassets/AppIcon.appiconset/icon-1024.png, made by
+/// shared/tools/icon), drawn with an iOS-style rounded mask.
+let iconImage: CGImage = {
+    let url = URL(fileURLWithPath: CommandLine.arguments[2])
+    let src = CGImageSourceCreateWithURL(url as CFURL, nil)!
+    return CGImageSourceCreateImageAtIndex(src, 0, nil)!
+}()
+
+func mark(_ ctx: CGContext, rect: CGRect, rounded: Bool) {
     ctx.saveGState()
-    ctx.translateBy(x: center.x, y: center.y)
-    ctx.rotate(by: -0.08)
-    ctx.setStrokeColor(CGColor(red: 1, green: 0.85, blue: 0.2, alpha: 1))
-    ctx.setLineWidth(34 * scale)
-    let w = 430 * scale, h = 700 * scale
-    ctx.stroke(CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
-    ctx.setFillColor(CGColor(red: 1, green: 0.23, blue: 0.27, alpha: 1))
-    ctx.fillEllipse(in: CGRect(x: -110 * scale, y: -110 * scale, width: 220 * scale, height: 220 * scale))
+    if rounded {
+        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: rect.width * 0.2237, cornerHeight: rect.height * 0.2237, transform: nil))
+        ctx.clip()
+    }
+    ctx.interpolationQuality = .high
+    ctx.draw(iconImage, in: rect)
     ctx.restoreGState()
 }
 
@@ -51,14 +57,14 @@ func context(_ w: Int, _ h: Int) -> CGContext {
               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
 }
 
+// Play applies its own mask, so the icon goes in full-bleed.
 let icon = context(512, 512)
-background(icon, 512, 512)
-mark(icon, center: CGPoint(x: 256, y: 256), scale: 0.5)
+mark(icon, rect: CGRect(x: 0, y: 0, width: 512, height: 512), rounded: false)
 save(icon, "play-icon-512.png")
 
 let fg = context(1024, 500)
 background(fg, 1024, 500)
-mark(fg, center: CGPoint(x: 230, y: 250), scale: 0.52)
+mark(fg, rect: CGRect(x: 90, y: 90, width: 320, height: 320), rounded: true)
 text(fg, "Gimbless", size: 92, weight: "HelveticaNeue-Bold", at: CGPoint(x: 430, y: 265))
 text(fg, "Your phone on a tripod.", size: 34, weight: "HelveticaNeue-Medium", at: CGPoint(x: 434, y: 205), alpha: 0.9)
 text(fg, "A camera operator that follows you.", size: 34, weight: "HelveticaNeue-Medium", at: CGPoint(x: 434, y: 160), alpha: 0.9)
